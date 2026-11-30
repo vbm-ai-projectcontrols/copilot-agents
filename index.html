@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VBM AI Agents</title>
+<style>
+  :root{
+    --vale-blue:#3CB5E5;
+    --vale-green:#007E7A;
+    --dark-grey:#555555;
+    --light-grey:#E6E7E8;
+    --mid-grey:#BCBEC0;
+    --white:#FFFFFF;
+    --page:#F4F8FA;
+    --font:"Vale Sans", Arial, Helvetica, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font);color:var(--dark-grey);background:var(--page);line-height:1.5;text-align:left}
+  a{color:var(--vale-green)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* Header */
+  header{background:var(--vale-blue);color:var(--white);position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;right:-120px;bottom:-160px;width:520px;height:320px;border-radius:50%;
+    border:40px solid rgba(255,255,255,.14);transform:rotate(-12deg)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0 0;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:16px;min-width:0}
+  .logo{height:44px;width:auto;display:block;flex:none}
+  .divider{width:1px;height:30px;background:rgba(255,255,255,.6);flex:none}
+  .initiative{font-style:italic;font-size:14px;opacity:.95}
+  @media (max-width:560px){.logo{height:34px}.divider,.initiative{display:none}}
+  .lang{display:flex;background:rgba(255,255,255,.18);border-radius:999px;padding:3px}
+  .lang button{border:0;background:transparent;color:var(--white);font:italic 600 13px var(--font);padding:6px 14px;border-radius:999px;cursor:pointer}
+  .lang button.on{background:var(--white);color:var(--vale-green)}
+  .hero{padding:36px 0 44px;position:relative;z-index:1;max-width:760px}
+  .hero h1{margin:0 0 10px;font-size:clamp(30px,5vw,48px);font-weight:400;font-style:italic;line-height:1.1}
+  .hero h1 strong{font-weight:700}
+  .hero p{margin:0;font-style:italic;font-size:18px;font-weight:300}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{background:var(--vale-green);color:var(--white);font-style:italic;font-size:13px;padding:5px 12px;border-radius:999px}
+
+  /* Sections */
+  section{padding:36px 0 8px}
+  h2{color:var(--vale-green);font-style:italic;font-weight:400;font-size:26px;margin:0 0 6px}
+  h2 strong{font-weight:700}
+  .lead{font-style:italic;margin:0 0 20px}
+
+  /* Agent grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .card{background:var(--white);border-radius:10px;border-left:6px solid var(--vale-blue);
+    box-shadow:0 1px 2px rgba(0,0,0,.06);padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px}
+  .card.integrator{border-left-color:var(--vale-green);grid-column:1/-1;background:linear-gradient(90deg,#fff 0%,#fff 60%,#EAF7FC 100%)}
+  .card-head{display:flex;align-items:center;gap:12px}
+  .icon{width:42px;height:42px;border-radius:10px;background:var(--vale-blue);display:grid;place-items:center;flex:none}
+  .integrator .icon{background:var(--vale-green)}
+  .icon svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{margin:0;color:var(--vale-green);font-style:italic;font-size:20px;font-weight:700}
+  .badge{margin-left:auto;font-style:italic;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;
+    background:#E3F5EC;color:#0B6B3A}
+  .badge.beta{background:#FFF4D6;color:#7A5600}
+  .badge.new{background:#DDF1FA;color:#0B5878}
+  .badge.router{background:var(--light-grey);color:var(--dark-grey)}
+  .card p{margin:0;font-size:15px}
+  .caps{list-style:none;margin:4px 0 2px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 20px}
+  .caps li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+  .caps .ci{width:26px;height:26px;border-radius:7px;background:var(--vale-blue);display:grid;place-items:center;flex:none;margin-top:1px}
+  .caps .ci svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;text-decoration:none;
+    font:italic 600 14px var(--font);padding:9px 14px;border-radius:7px;background:var(--vale-green);color:var(--white)}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.alt{background:var(--white);color:var(--vale-green);box-shadow:inset 0 0 0 1.5px var(--vale-green)}
+  .btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;counter-reset:s;padding:0;margin:0;list-style:none}
+  .steps li{background:var(--white);border-radius:10px;padding:16px 16px 16px 58px;position:relative;font-size:15px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;
+    border-radius:50%;background:var(--vale-blue);color:#fff;font-weight:700;font-style:italic;display:grid;place-items:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .panel{background:var(--white);border-radius:10px;padding:20px}
+  .panel h3{margin:0 0 10px;color:var(--vale-green);font-style:italic;font-size:18px}
+  .panel ul{margin:0;padding-left:18px}
+  .panel li{margin:0 0 8px;font-size:15px}
+  .forums{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .rule{background:var(--vale-green);color:#fff;border-radius:10px;padding:20px 22px;margin-top:18px}
+  .rule p{margin:0;font-style:italic;font-size:18px}
+  .rule strong{font-weight:700}
+
+  footer{padding:36px 0 40px;font-style:italic;font-size:13px;color:var(--dark-grey)}
+
+  /* Drawer / in-page window */
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(920px,100%);background:var(--white);z-index:51;
+    transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.15)}
+  .open .backdrop{opacity:1;pointer-events:auto}
+  .open .drawer{transform:none}
+  .dbar{background:var(--vale-blue);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px}
+  .dbar h3{margin:0;font-style:italic;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbar .btn{background:rgba(255,255,255,.2)}
+  .dbar .x{background:var(--white);color:var(--vale-green)}
+  .dbody{flex:1;position:relative;background:var(--page)}
+  .dbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
+  .fallback .box{background:#fff;border-radius:10px;padding:24px;max-width:520px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .fallback h4{margin:0 0 8px;color:var(--vale-green);font-style:italic;font-size:18px}
+  .fallback p{margin:0 0 14px;font-size:15px}
+  .fallback .hint{font-size:13px;font-style:italic;margin:14px 0 0}
+
+  @media (max-width:760px){
+    .wrap{padding:0 16px}
+    .two{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .hero{padding:26px 0 32px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <img class="logo" alt="Vale" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACaCAYAAACHUx4eAAATL0lEQVR42u2dMXAc53XHf8JwAiQNkApMRaoSkRQG0hhsFFCeESEXIeVCBFwQBxek5JlYoovYkAqSjShNZkS7MUkVwYlFSKuIjm4MZcYmPClANyFVgWriYwekEVgFbMIU7zsLBEHg7d1+u9/u/n8zN+SQe3e73+7tf9973/t/Lz19+pSSGQWmgBngL4DpHf/3MnDU8RnrwEb4+0Pgj8Aq8AghhBBReKlgARkGjgeR+E54TUT8vm4Qkp6gPNQpF0KI6gjIDPBW+HOi5OPdAJaBG4pOhBAiTQHpicabwOFEj30FaAO/1mUghBDlCsg0cDZx0VBUIoQQCQnIGeBdrLZRda4Cl4HHujSEECKOgAwDi8DP8M2SqhJbwMdBTJ7oEqkE08Ar2Ky97wJH2L/etgZsAw+Ar7BJFppgIURkARkFLoSIY6zmY7MBvIdqJClyBKuzzYZXHtfiNtAJL51zIXIWkPeAiw0Qjt3cB34M3NPlUiqjwGngPPHTpVtBSH4ZohQhRJ8CMgN8gjX7NZkrWH1Eaa1imQwR7xwwUsL394RkVadCCL+AjAPXw1OfMNaBHykaKUw4LiZ0/a0AS4pIhPiWoRf8+wJWVJR4PMsEVoD9EJtIIOIIxxdY6jCl62827NOvsHSaEIpAdkUg41hz3ayGRtFIwyOO/dgAWsCXOm1CAmKcBG7TvCL5IGxjs9Kuayj6Zhz4BVbjqBpt4G1UFxMNpZfCuoTleCUe2RgBrmGd7EppZefnWKp0rqL7f5pquS4IkXsEshzCcTEY9zEbF9mhHMwMVkuYqPhxnAbu6HSKJkcgqxqGXJjCZujMaCheyDhwC7hbA/G4KvEQikCsBvIFmnGVJ0vARxqGZ/g5Zn0zVoNjWQNOoNqHkIA8BZuW+ID6+VqVSRvzC2s601gj6vGaHM8GNmNsU6dWNJ1eEf0xMK/hyJUW8FuaW1wfxvpl1mokHoTficRDCJ5tJLyHWXWI/JgNN9CmNZ6dxCYVLNXsuC6jmqEQf2YvK5PfY/ldkR9d4A3qbxk+ivV0tGp4bHeB13QpC7G/gIyHG92YhidXtoKI1LVz/UwQjzr2RajuIcQe7OWFtYn6QmIwFp5iT9XsuI5htZ7b1LepTnUPIZwCAja//aqGJ3dGMHvwt2twLKPY7Kp16u2dprqHEC9gPzv3YawQOqFhisIV4P2K7vvbmPFh3W08VPcQok8BAUtP3KechXyaQJtqmfHVradjP1T3EOIAhg74/4fUI92SKi2sfpD6NN9xzDCybj0d+6G6hxADCgjAZ1jeXsThBJYqSVFExkPE0aVZEytU9xDCgWdNdJDVSRGsY9N8U3DzHcd8q96heelL1T2EyFlAwPLfaxqyqHQxN9+yRKTJwgGqewiRiaEM28rqJD5HwzhPliAcvVTVBZo7aUJ1DyEiRSA9ZHUSn60wxg8if88M8BbmGtz0mXYXsE56IUREAZHVSXEi8ib5F3OPAefCZx/VMAM2SeRNDYMQ8QUEzI6jo+GLzja20NeXA37OkRBlvIUaQ3fTxVKGjzUUQhQjIGA58wsawkJEZI7sy6cOB9E4hy23K/Ye2xPU1+BSiKgMDfDeJWzqqYhLzz9rIeP7et3tEo/9r2GJhxAlRCAgq5OieQe4nvE9pzCnXJ2jZ+mguocQpUUgIKuTorkGXMr4njuY/ciWhu/PdNGSBUKULiAgq5OiuYjVn7LwACsUK+VodY95VDQXYmAGTWH1kNVJ8bTJ7uQ7ipk3Hm/wuJ0m+4QEIUSkCITwNDev4SyUVoj8hjOepxNYTaSJLEk8hEhPQEBWJ2Uwi/mTZXHyfRLEvmkrTl4DPtIlI0R+5JXC2omsToqnXyffU1gqbKzm43MV+KkuEyHSFxBZnZTDRhCRB32crzb1Xdd8SZGHEHEYivCZm2iKZBkcxtJZZ/o4X29gPSbbNRqP7XAdSjyEqJCAgBUqr2p4C2cEK5B/2Md7r2ONoZ0ajMMa1oH/mS4JIeIRI4XVYxjrUpd5Xzl0whN4P/0OM1ivSdVsULaxiRyKOoSocAQCNtvnB9QrLVIlTmPLsx7r472rwN9jaa2NihxvOxyrxEOIGggIyOqkbKawdM5Cn++/jjWHtjD7j1QjrSnMefiRTrkQxREzhbWTL8ITsSj3Cf09BrPwOIVZqZSd2upi9Y3b4SFFCFFjAZHVSRqsAz9icAvzY9gaJUUuULWOpdZuIgt2IRolIADTWDpFlEvehebJEF2+inls5WUbvxaE4g/hz02dOiGaKyBgVuQXNexJsIZ1Z+f9ND8ZHhYOY0vpHjlg+0fhtR5E4j7Z02zDISLStF0haiwgIKuT1LiGdWtX1d78JHAF+CGqhwhRKEMlfOc8WtwoJd7BitJVmy13BLgFrAC/lHgI0QwBkdVJeoyFSOS/yG6FUoZwLAfRm8Om8Sp1JUQJlJHC6vEJcEGnIEm6wI0gKqmktiaBd3c9fHTDv2t1QSEaJiCyOkmf7fC0/zHlNOmNYinPn+xxnWxjtTRN6RWigQIC1k9wn/ymfoq4UcnqjlcsQZkBXg9/7rf0rmzahWi4gIDZbLR1KipHr7Hvf/h2Cu4WvvVIxkNEMYp1tb8S/s07O+8u8JpOgRASEJDVifCzgdU91FgohAQEkNWJ8HMiRD5CiJIZSmQ/HmPFUiH244rEQwgJyF7cwzyahNiLNV0fQqRFKimsncjqROxmC6t7aL0PIRSB7IusTsRuWhIPISQgHmR1InbSBu5oGIRIjxRTWD1kdSLWsT6RJxoKISQgWZDVSbPZDuIhl10hEmUo4X17Avwg3EhE83hb4iGEBGQQHlK9dSrE4HSQRbsQyZNyCmsnsjppDl1k0S6EBCRHZHXSDGTRLkSFGKrIfsrqpBlclngIIQGJgaxO6s1dtL6HEJWiKimsncjqpH7Iol0ICUghjGOzs8Z0+mqDLNqFqCBDFdxnWZ3UC1m0C6EIpHBkdVJ91kL0UVWrkslwHXr4jPJ6W36LOTscxBsRz8Uw8O/AXyY8TgA/A046tvuXMK4p8G/AYQlI9gtSVifVZYt6WLT/Cd/08nXgb0vYv5PAimO7lSAgsTgVBGTIMU5/B5R1Y/pXYNGx3SJm9JkC/w28XMYXD1X4hyurk2rToh4W7d6n5QlgpoT9m3Nudz3yfpxz3m8mgGn9PKrBUMX3X1Yn1aRNfSzar2XYdqGEKP0tx3YbwH9E3I8jwGxGsXlJPxMJSFFPgB2dysqwXjPR38SXIupFA6MFRx9/5djuFvC/EffjfMZ7zRwwop+KBKQoWpiHkkibbSztWLf1PbzpnxGKdVTwpq9uRo6CWhnfMwKc0c8lee7XRUBkdVIN6mrRvoKlgTycK2ifxoHXPTcB4KuI+zEb9iUrZ1EaK/Vr/ntDNTogWZ2kTYf6WrQ/wdJAHqaw2WexWXRmGD4l7ownb/F8NyeAV/SzSY4u1j7xfeCbQzU7uEvAq8jqJMWLrlXzY/wUf1/SWcxdOiZnHdtsA7+OuA/HyFY83+sYPqC8Kb11YitEm/3wOESpK+wyOz1Uw4GaR1YnKbEdzknd1/d4iBlCeh5eFoEl4tWCJp1P7x3gmwSjj53j9IF+QrlwH/he3mI8VMOBktVJWjTJot2bohsj7gJpZ52/7XbEfRjGX8R/EYcHjGBEZIZqelx3gKs6vaXTNIv22yFV4OF8xP3w3Li7xO39OE1/xfO9xFDFdAlI4SxhPQeiHDZo3sy4LMX0E1iDXd6cBP7GGS2lWDyPJURCApL5xyyrk/KYp5nre3yaYdsYUUjLuV074hgcw2fb4vltjjB4KkxIQPpCVifl0GSL9gf4Z7ss4nPJ9TIM/KNjuxXiNt56oo8NYNn5eUpjSUBKQ1YnxbKG+nG8nd15F4m91iUxow9v8Xw5RGv/59h2CviOfloSkLJoIauTItjCUldPGj4Oy/hTp3lGyAvOc/SbiMc+h69mcTNEa18rCpGApI6sTooT6kcaBh5jM7I8zJJPMf0I8A+O7WIbJ3rSV3d3CIc3WptHBosSkBKR1Ulc2tTHoj0Psti25FFMn8dvXRKLSXxreey0T1nGl8Y6jC1KJSQgpXEpPP2IfKmbRXserOKfRp5HMd1jXRLbONHTwLi160Ejix3+AkpjSUBKZh5/s5c4mLpatOdBUcX0aXxLO98kXu+H17Z9medTaJ87o5B+nX2FBCQ3ZHWSL3W1aM+DoorpnlUHt/HXZfphDvjrPkX1doZxWtRllQ6HGnrcPauTC7oEBqJDfS3a83pYWcHne9UrpmedhOCdNptlzZJ+8Kxz8qIU2hPMFXjR+T0fIYferEwBv8sxsv4MeHqowQO6FH60E7q2+qKrSM5FG79x4nng/YyfP4vPuuR6xGOcJHvxfK+b0gIHZ0WOYl3uqmVmY4z8lrn4z95fhho8oLI66Z+mWLTnFe16n/z7KaZ7oo8N4honeqbuHrT2yCp+6xv1hCTCUMOPX1Yn/dEki/Y8uOHcLmsxfRSfdckycYvnngZGj1NxO4NoqidEApIEsjrJRtMs2vNgOcO2WR5o5vFZl9yMeGyLGfbhqWMbz2ysEeCMLisJSCq0kNWJhyZatOfBI/y9DlmmqnpmX90l7iw5T/F8HZ+55kP8fSrnUBpLApIIsjrxP/Fuahj6op3xqf4gvNYlMWfJTeIzOczSf+KNQo7jW7ZXSEAKQVYn+9Nki/Y86OAvpnusTRbxFa4/jxx9ePYhi3jewj+xRcX0kjmkIXiGS8Cr5DfdrS7Ion1weqsVenqPjmJTVVcPuHkexG3iGSd6i+crGaPWzXDc33eK6Ae6tFx0yc+JYLX3ORKQ55nHcrFjGgpAFu15chN/8+rCPgIyDbzs+IwbEY/lHfIrnu/1nllHdHMY67H5QpfWgfwpPCDnOhtPArL3E1ALzczq0UIW7XnxIERzxx3bzmHNrht9Rh/rwB8jHstZ53b/FF5ZGMGfXj8bfqvqTC8BCcjeyOrEaCOL9ry54RSQ3lrgv9j1717rkpjGidP4VwiMnQ7uzVrb0KVVPCqiv5gl/HbcdUQW7XHIYhz4Ls8XiWfxmRa2Ix7D+YTuHSNOQRUSkEJpstWJLNrjXlfexsKjPD9Vt+V4XyfiE/kovv6TItFsLAlIkjTV6kQW7XHJ0hl+ftfN+/WSow9v53mRTOFPqQkJSKE0zeqkgyzaY3MPszb3cBqbbQQ+65LYxolnEx1TdaZLQJKlRTOsTrrIoj21KGRnjt9z875FvN6PLMXzoplHBosSkERpgtWJLNqLJWvH9RHguzkKUz+8m/A9Yww4pcuqWDSNN1va4TJwsabHJ4v2YtnE0oWeGURT2IJQB92817BekxiM47OO38KfnvNy3BldLGBrjqgnRAKSJJeop9WJLNrL4Qb+KaiedUJiRh9e6/hrZF9V8SB+hXW+e8ZIPSEFohRWfz+krRodjyzay2OV/GprB634NyjnnNvFEDGvQy9BaFRMl4AknXpo1UwQZdFebhSSB7eBbyLt4ww+6/Q14OsI338vw+ee1SUlAUmdntVJ1ZFFe/ks5/Q5MadeezvPY9qneKOQo0HwhAQkaapudSKL9nQi2s6An9EF/hBp/7zF89gptCxCq870glARvX96Vif3qd788y1k0Z4SbaxhcJDoI9aTv7d43iFeCq0ntCv41gmZA34aeX/+mXjpsk3ghzmf0yngdxKQtOhZnbQrtt8tZNGeEivYZIbDfb7/esR9+4lzu5sFjJN3nZAR4EzkcZkIrxh0I3zmGBFmjyqFNThVszppI4v2FKPZjwcUnxicxBoYD2Ij7EdsOvgbXZXGKgAJSH5P9N0K7Kcs2tPlGv014MWMfj1rnoPVJ4po3nuCzTbzcBzfzDEhASmdKlidyKI9/Sjkx2RbPmAL+E2k/RnH17wIxaSvdn6XtyekpShEAlIVelYnqSKL9mpcQ6cziMgy8YwTvbbtsXo/9hsj7/ctIINFCUiFuITZgqRGB1m0V4UvM4hIzCd/b+f55xTvPfW5c7vDGaIoIQFJgtSsTrrIor2KInKM/Sdn3Ae+ivT93uL5Nv6aRJ4s409jqZgeEU3jzZ+e1UkngX2RRXt1eQS8iXVVf4gVhXdHH7Ge/KfwNSY+oBzjwkeYBcwxx7Yj4eVN9X2dQBYhq7XQPUqaxPPS06dyPo7EJ8CFkvdhCbns1oUjwBt82ytyDXmYiZKRgMRjOKQZJkr6/rvAazoNQggJSDU5RjlWJxvApJ5QhRAxURE9Lj2rk6KRRbsQQgJSA4q2OpFFuxCiEJTCKoZRbMbK0cjfs4YZpqnbXAghAakR0+EGH4strO4hl10hRCEohVUcsa1OWhIPIYQikHrze/L35W9j3kVCCCEBqTHj2OyssZw+bx3rHFbdQwhRKEphFU/P6iQPZNEuhJCANIw7wNUcPkcW7UKI0lAKqzwGtTrpYGZ7QgghAWkg/VqddLEpu3LZFUKUhlJY5dKP1Yks2oUQEhABZLc6uYz1lAghRKkohZUGXqsTWbQLISQg4jkOsjqRRbsQIimUwkqHg6xOZNEuhFAEIvZlL6uTK8D7GhohREr8PydtnDLhpkBEAAAAAElFTkSuQmCC">
+        <span class="divider" aria-hidden="true"></span>
+        <div class="initiative" data-i18n="initiative"></div>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="pt">PT</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1 data-i18n-html="title"></h1>
+      <p data-i18n="subtitle"></p>
+      <div class="chips">
+        <span class="chip" data-i18n="chip1"></span>
+        <span class="chip" data-i18n="chip2"></span>
+        <span class="chip" data-i18n="chip3"></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2 data-i18n-html="agentsTitle"></h2>
+    <p class="lead" data-i18n="agentsLead"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n-html="howTitle"></h2>
+    <p class="lead" data-i18n="howLead"></p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section>
+    <div class="two">
+      <div class="panel">
+        <h3 data-i18n="troubleTitle"></h3>
+        <ul id="trouble"></ul>
+        <div class="forums" id="accessBtn"></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="feedbackTitle"></h3>
+        <p style="margin:0 0 10px;font-size:15px" data-i18n="feedbackLead"></p>
+        <ul id="feedback"></ul>
+        <div class="forums" id="forums"></div>
+      </div>
+    </div>
+    <div class="rule"><p data-i18n-html="rule"></p></div>
+  </section>
+</main>
+
+<footer class="wrap" data-i18n="footer"></footer>
+
+<!-- In-page window -->
+<div id="shell">
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="dbar">
+      <h3 id="dTitle"></h3>
+      <a class="btn" id="dExternal" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        <span data-i18n="newTab"></span>
+      </a>
+      <button class="btn x" id="dClose" type="button" data-i18n="close"></button>
+    </div>
+    <div class="dbody" id="dBody"></div>
+  </aside>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURATION — edit links here
+   Fill in the empty URLs (access form and feedback forums).
+   ============================================================ */
+const LINKS = {
+  accessForm: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=G1eTeCxs70y02n1LJmoGJljGUVnJR5tHp7NTLQSTbWhUQ05YWjhCNFA3QjhEVDZPNEo2MTY2S0RHWS4u",
+  feedback: "https://teams.microsoft.com/l/channel/19%3AUHc6VrLNxy0m8jzYVi1uABcJRHVyz2tsxJE4tsW77eI1%40thread.tacv2/VBM%20AI%20Agents%20Project%20Controls?groupId=770e4d5a-1f47-43b4-887f-b960c6130be0&tenantId=7893571b-6c2c-4cef-b4da-7d4b266a0626"
+};
+
+const ICONS = {
+  scope:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg>',
+  planning:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/></svg>',
+  risk:'<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg>',
+  estimating:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 14h2M12 14h2M8 17h2M12 17h2"/></svg>',
+  reporting:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  procurement:'<svg viewBox="0 0 24 24"><path d="M12 4v16M5 20h14M4 8h16M4 8l-2.5 6a3 3 0 0 0 5 0L4 8zM20 8l-2.5 6a3 3 0 0 0 5 0L20 8z"/></svg>',
+  integrator:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6.5 9.5 10M18 6.5 14.5 10M6 17.5 9.5 14M18 17.5 14.5 14"/></svg>'
+};
+
+const CAP_ICONS = ["scope","planning","estimating","risk","reporting"];
+
+const AGENTS = [
+  { id:"integrator", status:"router",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_fe5e2aba-780a-b2f3-386e-ab4013d1a8c6",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_fe5e2aba-780a-b2f3-386e-ab4013d1a8c6&source=copilot-studio" },
+  { id:"scope", status:"live",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_1228c461-cd6f-77cc-d1fb-f18f4b519b6a",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_1228c461-cd6f-77cc-d1fb-f18f4b519b6a&source=copilot-studio" },
+  { id:"planning", status:"live",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_bc0c9ed4-f45b-9534-5520-5e7830053dc9",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_bc0c9ed4-f45b-9534-5520-5e7830053dc9&source=copilot-studio" },
+  { id:"risk", status:"live",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_99832316-cb76-7a83-bd3a-fb0d20337e8f",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_99832316-cb76-7a83-bd3a-fb0d20337e8f&source=copilot-studio" },
+  { id:"estimating", status:"live",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_28525388-3b07-ca16-7e40-2400d6182b4c",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_28525388-3b07-ca16-7e40-2400d6182b4c&source=copilot-studio" },
+  { id:"reporting", status:"beta",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_0d60f252-74c0-90d9-fad3-d347bd55524e",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_0d60f252-74c0-90d9-fad3-d347bd55524e&source=copilot-studio" },
+  { id:"procurement", status:"new",
+    teams:"https://teams.microsoft.com/l/app/?titleId=T_a195e31b-2916-8201-2255-6ceb67f17254",
+    m365:"https://m365.cloud.microsoft/chat/?titleId=T_a195e31b-2916-8201-2255-6ceb67f17254&source=copilot-studio" }
+];
+
+const T = {
+  pt:{
+    initiative:"Iniciativa de Controle de Projetos · Vale Base Metals",
+    title:"Agentes de <strong>IA</strong> da VBM",
+    subtitle:"Um único ponto de acesso aos especialistas digitais de Controle de Projetos. Escolha o agente e comece a conversar.",
+    chip1:"Falam PT e EN", chip2:"Disponíveis no Teams e no M365 Copilot", chip3:"IA rascunha · você valida",
+    agentsTitle:"Escolha o seu <strong>agente</strong>",
+    agentsLead:"Comece pelo VBM Integrator: ele orquestra os especialistas e aciona o agente certo — ou vários — para o seu pedido.",
+    status:{live:"Ao vivo", beta:"Beta", router:"Orquestrador", new:"Novo"},
+    openTeams:"Abrir no Teams", openM365:"Abrir no M365 Copilot",
+    names:{integrator:"VBM Integrator", scope:"Escopo", planning:"Planejamento", risk:"Risco", estimating:"Estimativa", reporting:"Relatórios", procurement:"Procurement"},
+    desc:{
+      integrator:"Seu assistente para apoiar a gestão dos projetos na Vale Base Metals. Ele orquestra os agentes especialistas e conecta as diferentes áreas. Conte o que você precisa — uma consulta pontual ou uma tarefa que envolva várias áreas — sem escolher um menu.",
+      scope:"Declaração de escopo do projeto, itens dentro e fora do escopo, entregáveis, premissas e restrições. Identifica os entregáveis necessários com base no VBM-PNR-000241 e na lógica simplificada do PNR-000255.",
+      planning:"Cronograma do projeto, definição de marcos, sequenciamento de atividades e alinhamento do plano com as fases FEL/PEA até o FS — detalhes em nível FEL-3 a partir dos principais parâmetros.",
+      risk:"Apoia a criação do registro de riscos, a análise qualitativa, a definição de estratégias de resposta e a atribuição de donos de risco.",
+      estimating:"Orientações sobre estimativa de custos, classes de estimativa AACE, base da estimativa e determinação de contingência, usando a nossa própria base de referência.",
+      reporting:"Em desenvolvimento — ajuda a preparar relatórios de status, organizando as informações-chave do projeto e estruturando atualizações para as partes interessadas.",
+      procurement:"Análise de propostas técnicas e comerciais de fornecedores, apoiando a avaliação e a comparação das propostas recebidas."
+    },
+    caps:[
+      ["Estruturar o escopo","Charter, declaração de escopo e mudanças."],
+      ["Avaliar o planejamento","cronogramas, prazos e desvios."],
+      ["Analisar estimativas e custos","históricos, premissas e cenários."],
+      ["Consultar riscos","salvaguardas, ações, responsáveis e prazos."],
+      ["Preparar relatórios","Monthly, Growth Forum e sínteses executivas de reuniões."]
+    ],
+    howTitle:"Como <strong>instalar</strong> e acessar no Teams",
+    howLead:"Faça uma vez por agente. Depois ele fica fixado na sua barra lateral.",
+    steps:[
+      "Abra o Microsoft Teams (aplicativo ou web) com a sua conta corporativa.",
+      "Clique em <b>Abrir no Teams</b> no cartão do agente. Se o navegador perguntar, escolha \"Abrir o Microsoft Teams\".",
+      "Na página do agente, clique em <b>Adicionar</b> (se aparecer uma seta ao lado, clique novamente em Adicionar).",
+      "O agente abre em um chat. Envie \"Oi\" ou \"Ajuda\" e ele apresenta o que sabe fazer — na língua em que você escrever.",
+      "Clique com o botão direito no ícone do agente na barra lateral e escolha <b>Fixar</b>.",
+      "Para encontrá-lo depois: Aplicativos (ou \"…\" / Mais aplicativos) → pesquise o nome do agente, ou busque na lista de Chats."
+    ],
+    troubleTitle:"Se algo não funcionar",
+    trouble:[
+      "<b>O link não abre</b> → use \"Abrir em nova aba\" ou copie e cole o link na barra de endereços.",
+      "<b>\"Aplicativo não disponível\" ou sem botão Adicionar</b> → sua conta provavelmente ainda não está na lista de acesso. Use o formulário de solicitação.",
+      "<b>O problema persiste</b> → responda ao e-mail de lançamento ou fale com a equipe de Governança & Portfólio.",
+      "<b>Recomeçar uma conversa</b> → digite \"Limpar\" no chat do agente."
+    ],
+    accessForm:"Solicitar acesso",
+    feedbackTitle:"Dar feedback",
+    feedbackLead:"Publique no canal VBM AI Agents Project Controls, no Teams, indicando o agente que você usou — é o seu feedback que faz os agentes evoluírem.",
+    feedback:[
+      "<b>Alucinações</b> — respostas incorretas, inconsistentes ou inventadas (inclua a pergunta, a resposta e, se possível, um print).",
+      "<b>Casos de sucesso</b> — bons resultados que sirvam de referência para os colegas.",
+      "<b>Sugestões de melhoria</b> — funcionalidades ou ajustes que você gostaria de ver."
+    ],
+    feedbackBtn:"Dar feedback · VBM AI Agents Project Controls",
+    pending:"link pendente",
+    rule:"<strong>A regra do piloto:</strong> nunca copie, cole e encaminhe a resposta de um agente como base para uma decisão. A IA faz o rascunho — você valida.",
+    newTab:"Abrir em nova aba", close:"Fechar",
+    fbTitle:"Este agente abre fora desta página",
+    fbText:"Por segurança, o Microsoft Teams e o M365 Copilot não permitem ser exibidos dentro de outras páginas. Use o botão abaixo para abrir o agente em uma nova aba — esta página continua aberta aqui.",
+    fbTry:"Tentar exibir aqui mesmo",
+    fbHint:"Se a área ficar em branco ou mostrar um erro de conexão recusada, use \"Abrir em nova aba\".",
+    footer:"Vale Base Metals · Governança & Portfólio — CTO Studies · Uso interno"
+  },
+  en:{
+    initiative:"Project Controls Initiative · Vale Base Metals",
+    title:"VBM <strong>AI</strong> Agents",
+    subtitle:"One access point to the Project Controls digital specialists. Pick an agent and start the conversation.",
+    chip1:"They speak EN and PT", chip2:"Available in Teams and M365 Copilot", chip3:"AI drafts · you validate",
+    agentsTitle:"Choose your <strong>agent</strong>",
+    agentsLead:"Start with the VBM Integrator: it orchestrates the specialists and calls the right agent — or several — for your request.",
+    status:{live:"Live", beta:"Beta", router:"Orchestrator", new:"New"},
+    openTeams:"Open in Teams", openM365:"Open in M365 Copilot",
+    names:{integrator:"VBM Integrator", scope:"Scope", planning:"Planning", risk:"Risk", estimating:"Estimating", reporting:"Reporting", procurement:"Procurement"},
+    desc:{
+      integrator:"Your assistant for managing projects at Vale Base Metals. It orchestrates the specialist agents and connects the different areas. Tell it what you need — a one-off question or a task that spans several areas — without picking from a menu.",
+      scope:"Project scope statement, in-scope and out-of-scope items, deliverables, assumptions and constraints. Identifies the required deliverables based on VBM-PNR-000241 and the simplified PNR-000255 logic.",
+      planning:"Project schedule, milestone definition, activity sequencing and alignment of the plan with the FEL/PEA phases through FS — FEL-3 level detail from the main project parameters.",
+      risk:"Supports building the risk register, qualitative risk analysis, defining response strategies and assigning risk owners.",
+      estimating:"Guidance on cost estimating, AACE estimate classes, basis of estimate and contingency determination, drawing on our own reference base.",
+      reporting:"Work in progress — helps prepare project status reports by organizing key project information and structuring updates for stakeholders.",
+      procurement:"Analysis of suppliers' technical and commercial proposals, supporting the evaluation and comparison of the bids received."
+    },
+    caps:[
+      ["Structure the scope","Charter, scope statement and changes."],
+      ["Assess the planning","schedules, deadlines and deviations."],
+      ["Analyze estimates and costs","historical data, assumptions and scenarios."],
+      ["Check risks","safeguards, actions, owners and due dates."],
+      ["Prepare reports","Monthly, Growth Forum and executive meeting summaries."]
+    ],
+    howTitle:"How to <strong>install</strong> and access in Teams",
+    howLead:"Do it once per agent. After that it stays pinned in your sidebar.",
+    steps:[
+      "Open Microsoft Teams (desktop app or web), signed in with your corporate account.",
+      "Click <b>Open in Teams</b> on the agent card. If the browser asks, choose \"Open Microsoft Teams\".",
+      "On the agent page, click <b>Add</b> (if there's an arrow next to the button, click Add again).",
+      "The agent opens in a chat. Send \"Hi\" or \"Help\" and it will introduce what it can do — in the language you write in.",
+      "Right-click the agent's icon in the left sidebar and choose <b>Pin</b>.",
+      "To find it later: Apps (or \"…\" / More apps) → search for the agent name, or look it up in your Chats list."
+    ],
+    troubleTitle:"If something doesn't work",
+    trouble:[
+      "<b>The link doesn't open</b> → use \"Open in new tab\" or copy and paste the link into the address bar.",
+      "<b>\"App not available\" or no Add button</b> → your account is probably not on the access list yet. Use the request form.",
+      "<b>Still not working</b> → reply to the launch e-mail or contact the Governance & Portfolio team.",
+      "<b>Start a fresh conversation</b> → type \"Clear\" in the agent chat."
+    ],
+    accessForm:"Request access",
+    feedbackTitle:"Give feedback",
+    feedbackLead:"Post in the VBM AI Agents Project Controls channel in Teams, naming the agent you used — your feedback is what makes the agents improve.",
+    feedback:[
+      "<b>Hallucinations</b> — incorrect, inconsistent or made-up answers (include the question, the answer and, if possible, a screenshot).",
+      "<b>Success stories</b> — good results that can serve as a reference for colleagues.",
+      "<b>Improvement ideas</b> — features or adjustments you'd like to see."
+    ],
+    feedbackBtn:"Give feedback · VBM AI Agents Project Controls",
+    pending:"link pending",
+    rule:"<strong>The pilot rule:</strong> never copy, paste and forward an agent's answer as the basis for a decision. AI drafts — you validate.",
+    newTab:"Open in new tab", close:"Close",
+    fbTitle:"This agent opens outside this page",
+    fbText:"For security reasons, Microsoft Teams and M365 Copilot don't allow themselves to be shown inside other pages. Use the button below to open the agent in a new tab — this page stays open here.",
+    fbTry:"Try to show it here anyway",
+    fbHint:"If the area stays blank or shows a refused-connection error, use \"Open in new tab\".",
+    footer:"Vale Base Metals · Governance & Portfolio — CTO Studies · Internal use"
+  }
+};
+
+let lang = "pt";
+try { const s = localStorage.getItem("vbm-agents-lang"); if (s === "pt" || s === "en") lang = s; else if ((navigator.language||"").toLowerCase().startsWith("en")) lang = "en"; } catch(e){}
+
+const ext = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const chat = '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
+
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t[el.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t[el.dataset.i18nHtml]);
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+
+  document.getElementById("grid").innerHTML = AGENTS.map(a => `
+    <article class="card ${a.id==='integrator'?'integrator':''}">
+      <div class="card-head">
+        <div class="icon">${ICONS[a.id]}</div>
+        <h3>${t.names[a.id]}</h3>
+        <span class="badge ${a.status==='live'?'':a.status}">${t.status[a.status]}</span>
+      </div>
+      <p>${t.desc[a.id]}</p>
+      ${a.id==='integrator' ? `<ul class="caps">${t.caps.map((c,i)=>`<li><span class="ci">${ICONS[CAP_ICONS[i]]}</span><span><b>${c[0]}</b> — ${c[1]}</span></li>`).join("")}</ul>` : ""}
+      <div class="actions">
+        <button class="btn" data-open="${a.id}" data-kind="teams" type="button">${chat}${t.openTeams}</button>
+        ${a.m365 ? `<button class="btn alt" data-open="${a.id}" data-kind="m365" type="button">${chat}${t.openM365}</button>` : ""}
+      </div>
+    </article>`).join("");
+
+  document.getElementById("steps").innerHTML = t.steps.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("trouble").innerHTML = t.trouble.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("feedback").innerHTML = t.feedback.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("accessBtn").innerHTML = linkBtn(LINKS.accessForm, t.accessForm, t.pending);
+  document.getElementById("forums").innerHTML = linkBtn(LINKS.feedback, t.feedbackBtn, t.pending);
+
+  if (current) fillDrawer();
+}
+function linkBtn(url, label, pending, alt){
+  return url
+    ? `<a class="btn ${alt?'alt':''}" href="${url}" target="_blank" rel="noopener">${ext}${label}</a>`
+    : `<button class="btn ${alt?'alt':''}" disabled title="${pending}">${label} · ${pending}</button>`;
+}
+
+/* In-page window */
+let current = null;
+const shell = document.getElementById("shell");
+function openAgent(id, kind){
+  const a = AGENTS.find(x => x.id === id);
+  current = { a, kind, url: kind === "m365" ? a.m365 : a.teams, embedded:false };
+  fillDrawer();
+  shell.classList.add("open");
+  document.getElementById("drawer").setAttribute("aria-hidden","false");
+}
+function fillDrawer(){
+  const t = T[lang], c = current;
+  document.getElementById("dTitle").textContent = `${t.names[c.a.id]} · ${c.kind==="m365"?"M365 Copilot":"Teams"}`;
+  const exA = document.getElementById("dExternal"); exA.href = c.url;
+  const body = document.getElementById("dBody");
+  if (c.embedded){
+    if (!body.querySelector("iframe")) body.innerHTML = `<iframe src="${c.url}" title="${t.names[c.a.id]}" allow="clipboard-read; clipboard-write; microphone"></iframe>`;
+    return;
+  }
+  body.innerHTML = `
+    <div class="fallback"><div class="box">
+      <h4>${t.fbTitle}</h4>
+      <p>${t.fbText}</p>
+      <div class="actions">
+        <a class="btn" href="${c.url}" target="_blank" rel="noopener">${ext}${t.newTab}</a>
+        <button class="btn alt" type="button" id="tryEmbed">${t.fbTry}</button>
+      </div>
+      <p class="hint">${t.fbHint}</p>
+    </div></div>`;
+  document.getElementById("tryEmbed").onclick = () => { current.embedded = true; body.innerHTML = ""; fillDrawer(); };
+}
+function closeAgent(){
+  shell.classList.remove("open");
+  document.getElementById("drawer").setAttribute("aria-hidden","true");
+  setTimeout(() => { document.getElementById("dBody").innerHTML = ""; current = null; }, 250);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-open]"); if (b) openAgent(b.dataset.open, b.dataset.kind);
+  const l = e.target.closest("[data-lang]"); if (l){ lang = l.dataset.lang; try{localStorage.setItem("vbm-agents-lang", lang);}catch(err){} render(); }
+});
+document.getElementById("dClose").onclick = closeAgent;
+document.getElementById("backdrop").onclick = closeAgent;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && current) closeAgent(); });
+
+render();
+</script>
+</body>
+</html>
